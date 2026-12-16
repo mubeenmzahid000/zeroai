@@ -32,11 +32,17 @@ async function loadModel(model){
     if(d.status==='progress')say('Downloading model '+(d.file||'')+' — '+Math.round(d.progress||0)+'%');
     if(d.status==='done')say('Model file ready: '+(d.file||''));}};
   const id=model==='quality'?'onnx-community/Qwen2.5-1.5B-Instruct':'onnx-community/Qwen2.5-0.5B-Instruct';
+  let useGpu=false;
+  if(self.navigator.gpu&&!forceWasm){
+    try{useGpu=!!(await self.navigator.gpu.requestAdapter());}catch{useGpu=false;}
+  }
+  if(!useGpu)say('No usable GPU adapter; using CPU/WASM…');
   try{
-    generator=await pipeline('text-generation',id,{...opts,device:(self.navigator.gpu&&!forceWasm)?'webgpu':'wasm'});
+    generator=await pipeline('text-generation',id,{...opts,device:useGpu?'webgpu':'wasm'});
   }catch(e){
-    if(!self.navigator.gpu)throw e;
+    if(!useGpu)throw e;
     say('WebGPU failed; trying CPU/WASM…');
+    forceWasm=true;
     generator=await pipeline('text-generation',id,{...opts,device:'wasm'});
   }
   loadedModel=model;

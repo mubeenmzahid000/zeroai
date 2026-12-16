@@ -80,7 +80,7 @@ self.onmessage=async({data:p})=>{
       try{
         result=await generator(
           [{role:'system',content:instruction},{role:'user',content:part}],
-          {max_new_tokens:Math.min(900,Math.max(140,Math.ceil(words(part)*1.8))),do_sample:true,temperature:0.85,top_p:0.95,repetition_penalty:1.15,return_full_text:false});
+          {max_new_tokens:Math.min(900,Math.max(140,Math.ceil(words(part)*1.35))),do_sample:true,temperature:0.6,top_p:0.9,repetition_penalty:1.15,return_full_text:false});
       }catch(infErr){
         if(forceWasm)throw infErr;
         say('GPU backend failed; switching to CPU/WASM and retrying…');
@@ -88,7 +88,7 @@ self.onmessage=async({data:p})=>{
         await loadModel(p.model||'light');
         result=await generator(
           [{role:'system',content:instruction},{role:'user',content:part}],
-          {max_new_tokens:Math.min(900,Math.max(140,Math.ceil(words(part)*1.8))),do_sample:false,return_full_text:false});
+          {max_new_tokens:Math.min(900,Math.max(140,Math.ceil(words(part)*1.35))),do_sample:false,return_full_text:false});
       }
       let t=result[0]?.generated_text; if(Array.isArray(t))t=t.at(-1)?.content;
       if(typeof t!=='string'||!t.trim())continue;

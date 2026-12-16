@@ -1,5 +1,5 @@
 // ZeroAI offline shell cache (app files only; model files cached by Transformers.js).
-const CACHE='zeroai-shell-v1';
+const CACHE='zeroai-shell-v2';
 const FILES=['./','index.html','how-it-works.html','faq.html','privacy.html','terms.html','about.html','contact.html','assets/style.css','assets/app.js','assets/engine.js','assets/ai-worker.js'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE&&!k.includes('transformers')).map(k=>caches.delete(k))))));

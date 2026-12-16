@@ -35,6 +35,46 @@ function transformLocal(p){
   if(p.locale==='us') Object.assign(map,{'colour':'color','colours':'colors','behaviour':'behavior','favourite':'favorite','centre':'center','organise':'organise','organization':'organization','organise':'organize','organisation':'organization'});
   if(p.tone==='casual'&&p.mode!=='basic'&&p.tool!=='grammar') Object.assign(map,{'do not':'don’t','does not':'doesn’t','cannot':'can’t','will not':'won’t','it is':'it’s','you are':'you’re','we are':'we’re'});
   if(p.tone==='academic'||p.tone==='professional') Object.assign(map,{'don’t':'do not','doesn’t':'does not','can’t':'cannot','won’t':'will not'});
+
+  // v2: broader natural-writing swaps so real paragraphs actually change.
+  const v2={
+    'has become':'is now','have become':'are now','is used in':'is used across','are used in':'are used across',
+    'various':'different','essential':'key','crucial':'key','significant':'major','important':'key',
+    'improve':'boost','improves':'boosts','improving':'boosting','enhance':'improve','enhances':'improves',
+    'demonstrate':'show','demonstrates':'shows','indicate':'suggest','indicates':'suggests',
+    'require':'need','requires':'needs','required':'needed','provide':'give','provides':'gives',
+    'obtain':'get','purchase':'buy','assist':'help','attempt':'try','attempts':'tries',
+    'ensure':'make sure','ensures':'makes sure','contains':'has','consists of':'is made up of',
+    'however,':'but','additionally,':'also,','in addition,':'also,','therefore,':'so,',
+    'for example,':'for instance,','as a result,':'so,','in fact,':'actually,',
+    'there are also concerns about':'people also worry about','there are concerns about':'people worry about',
+    'because they believe':'hoping','in the market':'in their market','stay competitive':'stay ahead',
+    'investing heavily':'putting serious money','heavily in':'a lot into',
+    'dates back to':'goes back to','began developing':'started building','share information':'share data',
+    'over the decades':'over the years','evolved rapidly':'changed fast','eventually became':'later became',
+    'available to the general public':'open to everyone','general public':'public',
+    'plays a crucial role':'plays a key role','play a crucial role':'play a key role',
+    'a wide range of':'many different','the vast majority of':'most','in a timely manner':'promptly',
+    'approximately':'about','sufficient':'enough','facilitate':'help','utilization':'use',
+    'in close proximity to':'near','for the purpose of':'for','subsequent to':'after',
+    'it is worth noting':'note','plays an important role':'matters a lot',
+    'due to':'because of','owing to':'because of','in terms of':'when it comes to',
+    'a lot of':'many','lots of':'many','kind of':'somewhat','sort of':'somewhat',
+    'in order for':'so that','so as to':'to','with the aim of':'to',
+    'is known for':'is famous for','are known for':'are famous for',
+    'take into account':'consider','takes into account':'considers',
+    'in spite of':'despite','regardless of':'no matter','in case of':'if there is',
+    'as well as':'and','along with':'with','together with':'with',
+    'first of all,':'first,','last but not least,':'finally,','in the end,':'finally,',
+    'when it comes to':'for','in the world of':'in','in the field of':'in',
+    'more and more':'increasingly','day by day':'every day','year after year':'every year',
+    'make a decision':'decide','makes a decision':'decides','give an example':'show an example',
+    'have an impact on':'affect','has an impact on':'affects','impact on':'effect on',
+    'is able to':'can','are able to':'can','was able to':'could','were able to':'could'
+  };
+  if(p.mode!=='basic'&&p.tool!=='grammar') Object.assign(map,v2);
+  if((p.tone==='natural'||p.tone==='casual')&&p.tool!=='grammar')
+    Object.assign(map,{'do not':'don’t','does not':'doesn’t','cannot':'can’t','will not':'won’t','it is':'it’s','you are':'you’re','we are':'we’re','they are':'they’re','that is':'that’s','there is':'there’s'});
   if(!nonLatin){
     // Removal phrases end with a space; handle them before the word-boundary pass.
     for(const k of Object.keys(map)) if(k.endsWith(' ')&&map[k]===''){
@@ -54,6 +94,8 @@ function transformLocal(p){
     });
     text=text.replace(/(?<=\p{L}) +([,;!?])/gu,(m,c)=>{edits++;return c;});
     text=text.replace(/(^|[.!?][ \t]+|\n\n)([a-z])/gm,(m,a,b)=>a+b.toUpperCase());
+    text=text.replace(/\ban (?=[bcdfgjklmnpqrstvwxz])/gi,m=>m[0]==='A'?'A ':'a ');
+    text=text.replace(/\ba (?=[aeiou])/gi,m=>m[0]==='A'?'An ':'an ');
   }
   for(const [k,v] of Object.entries(stash)) text=text.split(k).join(v);
   if(!text.trim()){text=original;edits=0;}

@@ -6,6 +6,11 @@ let tool='humanize', previous=[], future=[], controller=null, worker=null, busy=
 const status=s=>$('status').textContent=s;function counts(){ $('sourceCount').textContent=`${wc(src.value)} / ${panel.dataset.limit} words`; $('outputCount').textContent=`${wc(out.value)} words`; for(const id of ['copy','download','print'])$(id).disabled=!out.value; $('undo').disabled=!previous.length; $('redo').disabled=!future.length; }
 function engineUI(){const ai=engine.value==='browser';mode.querySelector('[value=deep]').disabled=!ai;mode.querySelector('[value=custom]').disabled=false;if(!ai&&mode.value==='deep')mode.value='advanced';$('engineNote').textContent=ai?'Experimental local AI: first use downloads the selected model once (light ~0.4 GB, quality ~1 GB) and caches it in your browser. Long text is processed in sections automatically, up to 10,000 words. Processing stays on your device.':'Instant rules are English-focused. Deep rewriting and multilingual generation require the optional browser model.';}
 engine.addEventListener('change',engineUI);engineUI();
+setTimeout(()=>{if(engine.value==='browser'&&!worker){worker=new Worker('assets/ai-worker.js',{type:'module'});
+ worker.onmessage=e=>{const d=e.data;if(d.type==='progress')$('modelStatus').textContent=d.message;
+  if(d.type==='loaded')$('modelStatus').textContent='Model loaded and cached — ready, works offline.';};
+ $('modelStatus').textContent='Preloading AI model in background…';
+ worker.postMessage({action:'load',model:$('model').value});}},1500);
 (function(){const gpu=!!navigator.gpu,mem=navigator.deviceMemory||0;
  const rec=gpu&&(!mem||mem>=4)?'quality':'light';
  if(rec==='quality')$('model').value='quality';

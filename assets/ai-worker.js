@@ -99,12 +99,12 @@ self.onmessage=async({data:p})=>{
       const ratio=words(t)/Math.max(1,words(part));
       const lengthOk=p.tool==='summarize'||p.tool==='shorten'||p.length==='shorten'?ratio>=0.3&&ratio<=1.05
         :p.length==='expand'||p.tool==='expand'?ratio>=0.95&&ratio<=2.0
-        :ratio>=0.75&&ratio<=1.35;
+        :ratio>=0.85&&ratio<=1.15;
       if(!missing.length&&!invented&&lengthOk){best=t;break;}
-      if(!best&&!invented&&ratio>=0.5&&ratio<=1.8)best=t; // keep as fallback candidate
+      if(!invented&&ratio>=0.7&&ratio<=1.3&&(!best||Math.abs(ratio-1)<Math.abs(words(best)/Math.max(1,words(part))-1)))best=t;
       say('Quality check flagged section '+(i+1)+'; retrying once…');
     }
-    if(best)results.push(best); else {results.push(part);failed++;}
+    if(best){best=best.trim();if(!/[.!?"']$/.test(best)){const cut=Math.max(best.lastIndexOf('. '),best.lastIndexOf('! '),best.lastIndexOf('? '));if(cut>40)best=best.slice(0,cut+1);}results.push(best);} else {results.push(part);failed++;}
   }
   const out=results.join('\n\n');
   postMessage({type:'result',result:{text:out,
@@ -112,6 +112,6 @@ self.onmessage=async({data:p})=>{
       :'Browser AI finished. Preservation checks passed; verify meaning and facts yourself.',
     edits:'AI'}});
  }catch(e){
-  postMessage({type:'error',message:'Local browser AI unavailable: '+String(e.message||e).slice(0,220)+'. Try the light model or instant rules.'});
+  postMessage({type:'error',message:'Local browser AI unavailable: '+(/^[0-9]+$/.test(String(e.message||e).trim())?'the model ran out of browser memory':String(e.message||e).slice(0,220))+'. Try the light model or instant rules.'});
  }
 };
